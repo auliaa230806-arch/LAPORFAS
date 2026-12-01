@@ -31,6 +31,7 @@ public function responses(): HasMany
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
