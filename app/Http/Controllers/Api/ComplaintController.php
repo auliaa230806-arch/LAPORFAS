@@ -22,20 +22,19 @@ class ComplaintController extends Controller
         }
 
         if ($request->filled('q')) {
-            $keyword = $request->q;
-
-            $query->where(function ($q) use ($keyword) {
-                $q->where('judul', 'like', "%{$keyword}%")
-                  ->orWhere('lokasi', 'like', "%{$keyword}%");
+            $q = $request->input('q');
+            $query->where(function ($sub) use ($q) {
+                $sub->where('judul', 'like', "%{$q}%")
+                    ->orWhere('lokasi', 'like', "%{$q}%");
             });
         }
 
         if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
+            $query->where('category_id', $request->input('category_id'));
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->where('status', $request->input('status'));
         }
 
         return response()->json(
