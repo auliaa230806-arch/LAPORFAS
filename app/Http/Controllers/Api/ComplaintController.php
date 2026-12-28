@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class ComplaintController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $query = Complaint::with([
             'category',
@@ -21,7 +21,26 @@ class ComplaintController extends Controller
             $query->where('user_id', auth()->id());
         }
 
-        return response()->json($query->paginate(10), 200);
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($sub) use ($q) {
+                $sub->where('judul', 'like', "%{$q}%")
+                    ->orWhere('lokasi', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->input('category_id'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        return response()->json(
+            $query->paginate(10)->withQueryString(),
+            200
+        );
     }
 
     public function show(Complaint $complaint)
