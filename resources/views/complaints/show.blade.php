@@ -1,12 +1,34 @@
-
 <x-app-layout>
+
     <x-slot name="header">
-        <h2 class="font-semibold text-xl">Detail Laporan</h2>
+        <h2 class="font-semibold text-xl">
+            Detail Laporan
+        </h2>
     </x-slot>
 
     <div class="p-6">
+
         <div class="bg-white p-6 rounded shadow">
-            <h3 class="text-2xl font-bold">{{ $complaint->judul }}</h3>
+
+            {{-- FLASH MESSAGE --}}
+
+            @if(session('success'))
+                <div class="bg-green-100 text-green-800 p-3 rounded mb-4">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="bg-red-100 text-red-800 p-3 rounded mb-4">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            {{-- DETAIL LAPORAN --}}
+
+            <h3 class="text-2xl font-bold">
+                {{ $complaint->judul }}
+            </h3>
 
             <p class="mt-3">
                 <strong>Kategori:</strong>
@@ -25,7 +47,7 @@
 
             <p>
                 <strong>Status:</strong>
-                {{ $complaint->status }}
+                {{ ucfirst($complaint->status) }}
             </p>
 
             <p class="mt-3">
@@ -33,113 +55,242 @@
                 {{ $complaint->isi }}
             </p>
 
-            <h3 class="font-bold mt-6">Tanggapan</h3>
+            {{-- TANGGAPAN --}}
+
+            <h3 class="font-bold mt-6">
+                Tanggapan
+            </h3>
+
             @forelse($complaint->responses as $response)
+
                 <div class="border p-3 mt-2 rounded">
+
                     <strong>{{ $response->user->name }}</strong>
-                    <p>{{ $response->isi_tanggapan }}</p>
+
+                    <p>
+                        {{ $response->isi_tanggapan }}
+                    </p>
+
                 </div>
+
             @empty
+
                 <p>Belum ada tanggapan.</p>
+
             @endforelse
 
-            <h3 class="font-bold mt-6">Riwayat Status</h3>
+            {{-- RIWAYAT STATUS --}}
+
+            <h3 class="font-bold mt-6">
+                Riwayat Status
+            </h3>
+
             @forelse($complaint->logs as $log)
-                <p>{{ $log->status_lama ?? 'Awal' }}
-                    → {{ $log->status_baru }}
-                    ({{ $log->waktu }})</p>
+
+                <p>
+                    {{ $log->status_lama ?? 'Awal' }}
+                    →
+                    {{ $log->status_baru }}
+                    ({{ $log->waktu }})
+                </p>
+
             @empty
+
                 <p>Belum ada riwayat status.</p>
+
             @endforelse
 
+            {{-- UPLOAD FOTO --}}
 
-@if($complaint->status === 'pending' &&
-    ($complaint->user_id === auth()->id() ||
-     auth()->user()->role === 'admin'))
+            @if(
+                $complaint->status === 'pending' &&
+                (
+                    $complaint->user_id === auth()->id() ||
+                    auth()->user()->role === 'admin'
+                )
+            )
 
-    <h3 class="font-bold mt-6">Upload Bukti Foto</h3>
+                <h3 class="font-bold mt-6">
+                    Upload Bukti Foto
+                </h3>
 
-    <form action="{{ route('complaints.attachments.store', $complaint) }}"
-          method="POST" enctype="multipart/form-data"
-          class="mt-3">
-        @csrf
+                <form
+                    action="{{ route('complaints.attachments.store', $complaint) }}"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    class="mt-3">
 
-        <input type="file" name="foto" accept="image/*" required>
+                    @csrf
 
-        <input type="text" name="keterangan"
-               placeholder="Keterangan foto"
-               class="border rounded p-2">
+                    <input
+                        type="file"
+                        name="foto"
+                        accept=".jpg,.jpeg,.png"
+                        required>
 
-        <button class="bg-blue-600 text-white p-2 rounded">
-            Upload Foto
-        </button>
-    </form>
-@endif
+                    @error('foto')
+                        <p class="text-red-600 text-sm mt-1">
+                            {{ $message }}
+                        </p>
+                    @enderror
 
-<h3 class="font-bold mt-6">Bukti Foto</h3>
+                    <input
+                        type="text"
+                        name="keterangan"
+                        value="{{ old('keterangan') }}"
+                        placeholder="Keterangan foto"
+                        class="border rounded p-2 mt-2">
 
-@foreach($complaint->attachments as $attachment)
-    <div class="mt-3">
-        <img src="{{ asset('storage/' . $attachment->file_path) }}"
-             alt="Bukti kerusakan"
-             class="w-64 rounded">
+                    @error('keterangan')
+                        <p class="text-red-600 text-sm mt-1">
+                            {{ $message }}
+                        </p>
+                    @enderror
 
-        <p>{{ $attachment->keterangan }}</p>
+                    <button
+                        class="bg-blue-600 text-white p-2 rounded mt-2">
+                        Upload Foto
+                    </button>
 
-        @if($complaint->status === 'pending' &&
-            ($complaint->user_id === auth()->id() ||
-             auth()->user()->role === 'admin'))
+                </form>
 
-            <form action="{{ route('attachments.destroy', $attachment) }}"
-                  method="POST">
-                @csrf
-                @method('DELETE')
+            @endif
 
-                <button class="text-red-600">Hapus Foto</button>
-            </form>
-        @endif
-    </div>
-@endforeach
+            {{-- DAFTAR FOTO --}}
 
+            <h3 class="font-bold mt-6">
+                Bukti Foto
+            </h3>
 
-@if(auth()->user()->role === 'admin')
-    <div class="mt-8 border-t pt-5">
-        <h3 class="font-bold">Berikan Tanggapan</h3>
+            @foreach($complaint->attachments as $attachment)
 
-        <form action="{{ route('complaints.responses.store', $complaint) }}"
-              method="POST">
-            @csrf
+                <div class="mt-3">
 
-            <textarea name="isi_tanggapan"
-                      rows="4"
-                      class="w-full border rounded p-2 mt-2"
-                      required></textarea>
+                    <img
+                        src="{{ asset('storage/' . $attachment->file_path) }}"
+                        alt="Bukti kerusakan"
+                        class="w-64 rounded">
 
-            <button class="bg-blue-600 text-white p-2 rounded mt-2">
-                Kirim Tanggapan
-            </button>
-        </form>
+                    <p>{{ $attachment->keterangan }}</p>
 
-        <h3 class="font-bold mt-6">Ubah Status Laporan</h3>
+                    @if(
+                        $complaint->status === 'pending' &&
+                        (
+                            $complaint->user_id === auth()->id() ||
+                            auth()->user()->role === 'admin'
+                        )
+                    )
 
-        <form action="{{ route('complaints.status.update', $complaint) }}"
-              method="POST">
-            @csrf
-            @method('PATCH')
+                        <form
+                            action="{{ route('attachments.destroy', $attachment) }}"
+                            method="POST">
 
-            <select name="status" class="border rounded p-2">
-                <option value="verified">Verified</option>
-                <option value="processing">Processing</option>
-                <option value="completed">Completed</option>
-                <option value="rejected">Rejected</option>
-            </select>
+                            @csrf
+                            @method('DELETE')
 
-            <button class="bg-green-600 text-white p-2 rounded">
-                Perbarui Status
-            </button>
-        </form>
-    </div>
-@endif
+                            <button class="text-red-600">
+                                Hapus Foto
+                            </button>
+
+                        </form>
+
+                    @endif
+
+                </div>
+
+            @endforeach
+
+            {{-- FORM TANGGAPAN ADMIN --}}
+
+            @if(
+                auth()->user()->role === 'admin' &&
+                !in_array($complaint->status, ['completed', 'rejected'])
+            )
+
+                <div class="mt-8 border-t pt-5">
+
+                    <h3 class="font-bold">
+                        Berikan Tanggapan
+                    </h3>
+
+                    <form
+                        action="{{ route('complaints.responses.store', $complaint) }}"
+                        method="POST">
+
+                        @csrf
+
+                        <textarea
+                            name="isi_tanggapan"
+                            rows="4"
+                            class="w-full border rounded p-2 mt-2"
+                            required>{{ old('isi_tanggapan') }}</textarea>
+
+                        @error('isi_tanggapan')
+                            <p class="text-red-600 text-sm mt-1">
+                                {{ $message }}
+                            </p>
+                        @enderror
+
+                        <button
+                            class="bg-blue-600 text-white p-2 rounded mt-2">
+                            Kirim Tanggapan
+                        </button>
+
+                    </form>
+
+                    {{-- FORM UBAH STATUS --}}
+
+                    <h3 class="font-bold mt-6">
+                        Ubah Status Laporan
+                    </h3>
+
+                    <form
+                        action="{{ route('complaints.status.update', $complaint) }}"
+                        method="POST">
+
+                        @csrf
+                        @method('PATCH')
+
+                        <select
+                            name="status"
+                            class="border rounded p-2">
+
+                            @foreach([
+                                'verified',
+                                'processing',
+                                'completed',
+                                'rejected'
+                            ] as $status)
+
+                                <option
+                                    value="{{ $status }}"
+                                    @selected(old('status') === $status)>
+                                    {{ ucfirst($status) }}
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                        @error('status')
+                            <p class="text-red-600 text-sm mt-1">
+                                {{ $message }}
+                            </p>
+                        @enderror
+
+                        <button
+                            class="bg-green-600 text-white p-2 rounded">
+                            Perbarui Status
+                        </button>
+
+                    </form>
+
+                </div>
+
+            @endif
+
         </div>
+
     </div>
+
 </x-app-layout>

@@ -18,7 +18,10 @@ class ResponseController extends Controller
         }
 
         return response()->json(
-            $complaint->responses()->with('user')->latest()->get(),
+            $complaint->responses()
+                ->with('user')
+                ->latest()
+                ->get(),
             200
         );
     }
@@ -27,7 +30,17 @@ class ResponseController extends Controller
     {
         abort_unless(auth()->user()->role === 'admin', 403);
 
-        abort_if($complaint->status === 'completed', 403);
+        if (
+            in_array(
+                $complaint->status,
+                ['completed', 'rejected'],
+                true
+            )
+        ) {
+            return response()->json([
+                'message' => 'Laporan sudah final dan tidak dapat menerima tanggapan.',
+            ], 422);
+        }
 
         $validated = $request->validate([
             'isi_tanggapan' => [
