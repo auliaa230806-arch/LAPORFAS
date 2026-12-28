@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class ComplaintController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $query = Complaint::with(['category', 'user'])
             ->latest();
@@ -17,9 +17,34 @@ class ComplaintController extends Controller
             $query->where('user_id', auth()->id());
         }
 
-        $complaints = $query->paginate(10);
+        if ($request->filled('q')) {
+            $keyword = $request->q;
 
-        return view('complaints.index', compact('complaints'));
+            $query->where(function ($q) use ($keyword) {
+                $q->where('judul', 'like', "%{$keyword}%")
+                  ->orWhere('lokasi', 'like', "%{$keyword}%");
+            });
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where(
+                'category_id',
+                $request->category_id
+            );
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $complaints = $query->paginate(10)->withQueryString();
+
+        $categories = Category::orderBy('nama_kategori')->get();
+
+        return view('complaints.index', compact(
+            'complaints',
+            'categories'
+        ));
     }
 
     public function create()
