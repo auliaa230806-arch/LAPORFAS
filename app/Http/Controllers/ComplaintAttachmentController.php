@@ -27,7 +27,11 @@ class ComplaintAttachmentController extends Controller
                 'max:2048',
             ],
             'keterangan' => ['nullable', 'string', 'max:255'],
-        ]);
+                'nullable',
+                'string',
+                 'max:255',
+             ],
+        );
 
         $path = $request->file('foto')->store(
             'complaints',
