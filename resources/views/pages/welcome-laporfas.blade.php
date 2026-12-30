@@ -1,380 +1,336 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>LAPORFAS — Aspirasi Warga, Perubahan Nyata</title>
 
-    <title>LAPORFAS - Aspirasi Warga</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-[#F4F7FA] text-slate-800">
+<body class="bg-[#F4F7FA] font-sans text-[#1E293B] antialiased">
 
-    {{-- NAVBAR --}}
-    <header class="sticky top-0 z-50 border-b border-slate-200 bg-white">
+<header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+        <a href="/" class="text-2xl font-extrabold tracking-tight text-[#0B3D91]">
+            LAPOR<span class="text-[#269347]">FAS</span>
+            <span class="ml-2 hidden text-[10px] font-bold uppercase tracking-[.22em] text-slate-400 sm:inline">
+                Aspirasi Warga
+            </span>
+        </a>
 
-        <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-
-            <a href="/" class="text-2xl font-extrabold tracking-tight text-[#0B3D91]">
-                LAPOR<span class="text-[#269347]">FAS</span>
+        <div class="hidden items-center gap-8 text-sm font-bold md:flex">
+            <a class="border-b-2 border-[#269347] py-2 text-[#0B3D91]" href="/">
+                Beranda
             </a>
 
-            <div class="flex items-center gap-3">
+            <a class="py-2 text-slate-600 transition hover:text-[#269347]"
+               href="{{ route('complaints.index') }}">
+                Jelajahi Laporan
+            </a>
 
-                <a
-                    href="{{ url('/complaints') }}"
-                    class="hidden text-sm font-semibold text-slate-600 hover:text-[#269347] sm:inline"
-                >
-                    Lihat Laporan
+            @auth
+                <a class="rounded-xl bg-[#0B3D91] px-5 py-3 text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#082F70]"
+                   href="{{ route('dashboard') }}">
+                    Dashboard
+                </a>
+            @else
+                <a class="text-slate-600 hover:text-[#269347]" href="{{ route('login') }}">
+                    Masuk
                 </a>
 
-                @auth
-                    <a
-                        href="{{ url('/dashboard') }}"
-                        class="rounded-lg bg-[#0B3D91] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#082F70]"
-                    >
-                        Dashboard
-                    </a>
-                @else
-                    <a
-                        href="{{ route('login') }}"
-                        class="rounded-lg bg-[#0B3D91] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#082F70]"
-                    >
-                        Masuk
-                    </a>
-                @endauth
+                <a class="rounded-xl bg-[#269347] px-5 py-3 text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#1E7A3A]"
+                   href="{{ route('register') }}">
+                    Daftar Sekarang
+                </a>
+            @endauth
+        </div>
 
-            </div>
+        <button type="button"
+                class="rounded-lg border border-slate-200 p-2 text-[#0B3D91] md:hidden"
+                data-nav-toggle
+                aria-label="Buka menu">
+            <svg viewBox="0 0 24 24" class="h-6 w-6"
+                 fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+    </nav>
 
-        </nav>
+    <div class="hidden border-t border-slate-100 bg-white px-5 py-4 md:hidden"
+         data-nav-menu>
+        <div class="flex flex-col gap-4 text-sm font-bold">
+            <a href="/">Beranda</a>
+            <a href="{{ route('complaints.index') }}">Jelajahi Laporan</a>
 
-    </header>
+            @auth
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+            @else
+                <a href="{{ route('login') }}">Masuk</a>
+                <a class="text-[#269347]" href="{{ route('register') }}">Daftar Sekarang</a>
+            @endauth
+        </div>
+    </div>
+</header>
 
+<main>
 
     {{-- HERO --}}
-    <section class="relative overflow-hidden bg-[#062B5B]">
+    <section class="relative isolate overflow-hidden bg-[linear-gradient(110deg,#062B5B_0%,#0B3D91_55%,#269347_100%)]">
+        <div class="absolute -right-24 -top-32 h-[34rem] w-[34rem] rounded-full border border-white/10"></div>
+        <div class="absolute -right-8 -top-16 h-[23rem] w-[23rem] rounded-full border border-white/10"></div>
+        <div class="absolute bottom-0 right-0 h-64 w-2/3 bg-gradient-to-l from-white/10 to-transparent"></div>
 
-        <div class="absolute inset-0 bg-gradient-to-r from-[#062B5B]/95 via-[#062B5B]/90 to-[#0B3D91]/75"></div>
-
-        <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 md:grid-cols-2 md:py-28">
+        <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 lg:grid-cols-[1.15fr_.85fr] lg:px-8 lg:py-28">
 
             <div>
+                <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[.18em] text-emerald-100 backdrop-blur">
+                    <span class="h-2 w-2 rounded-full bg-[#70E39A]"></span>
+                    Platform Aspirasi Warga
+                </div>
 
-                <span class="mb-5 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white">
-                    Layanan Aspirasi Warga
-                </span>
-
-                <h1 class="max-w-2xl text-4xl font-extrabold leading-tight text-white md:text-6xl">
-                    Laporkan Kerusakan,
-                    <span class="text-[#269347]">Bangun Fasilitas</span>
-                    Lebih Baik.
+                <h1 class="max-w-3xl text-4xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    Suara Anda,
+                    <span class="text-[#75E39A]">Perubahan Nyata</span>
+                    untuk Fasilitas Publik.
                 </h1>
 
-                <p class="mt-6 max-w-xl text-base leading-8 text-blue-100 md:text-lg">
-                    LAPORFAS membantu masyarakat menyampaikan pengaduan
-                    fasilitas publik agar dapat ditindaklanjuti secara
-                    terarah, transparan, dan bertanggung jawab.
+                <p class="mt-7 max-w-2xl text-base leading-8 text-blue-100 sm:text-lg">
+                    Laporkan kerusakan fasilitas umum, pantau tindak lanjutnya,
+                    dan ikut membangun lingkungan yang lebih aman, nyaman,
+                    serta responsif.
                 </p>
 
-                <div class="mt-8 flex flex-wrap gap-4">
-
+                <div class="mt-9 flex flex-wrap gap-3">
                     @auth
-                        <a
-                            href="{{ url('/complaints/create') }}"
-                            class="rounded-lg bg-[#269347] px-6 py-3.5 font-bold text-white transition hover:bg-[#1E7A3A]"
-                        >
-                            Buat Laporan
-                        </a>
+                        @if(auth()->user()->role === 'masyarakat')
+                            <a href="{{ route('complaints.create') }}"
+                               class="inline-flex items-center gap-2 rounded-xl bg-[#269347] px-6 py-4 font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:bg-[#1E7A3A]">
+                                + Buat Laporan
+                            </a>
+                        @else
+                            <a href="{{ route('complaints.index') }}"
+                               class="inline-flex items-center gap-2 rounded-xl bg-[#269347] px-6 py-4 font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:bg-[#1E7A3A]">
+                                Kelola Laporan
+                            </a>
+                        @endif
                     @else
-                        <a
-                            href="{{ route('login') }}"
-                            class="rounded-lg bg-[#269347] px-6 py-3.5 font-bold text-white transition hover:bg-[#1E7A3A]"
-                        >
-                            Masuk untuk Melapor
+                        <a href="{{ route('register') }}"
+                           class="inline-flex items-center gap-2 rounded-xl bg-[#269347] px-6 py-4 font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:bg-[#1E7A3A]">
+                            Mulai Melapor →
                         </a>
                     @endauth
 
-                    <a
-                        href="{{ url('/complaints') }}"
-                        class="rounded-lg border border-white/70 px-6 py-3.5 font-bold text-white transition hover:bg-white hover:text-[#062B5B]"
-                    >
-                        Lihat Laporan
+                    <a href="{{ route('complaints.index') }}"
+                       class="rounded-xl border border-white/40 bg-white/10 px-6 py-4 font-extrabold text-white backdrop-blur transition hover:bg-white hover:text-[#062B5B]">
+                        Jelajahi Laporan
                     </a>
-
                 </div>
 
-            </div>
-
-            <div class="rounded-3xl border border-white/20 bg-white/10 p-8 text-white shadow-2xl backdrop-blur-sm">
-
-                <div class="mb-6 text-5xl">🏙️</div>
-
-                <h2 class="text-2xl font-bold">
-                    Suara Warga, Perubahan Nyata
-                </h2>
-
-                <p class="mt-4 leading-7 text-blue-100">
-                    Laporkan masalah fasilitas umum seperti jalan rusak,
-                    lampu jalan, drainase, kebersihan, dan fasilitas publik lainnya.
-                </p>
-
-                <div class="mt-7 border-t border-white/20 pt-6">
-
-                    <p class="text-sm font-semibold text-[#7BE49B]">
-                        LAPORFAS
-                    </p>
-
-                    <p class="mt-1 text-sm text-blue-100">
-                        Aspirasi warga untuk fasilitas publik yang lebih baik.
-                    </p>
-
+                <div class="mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/20 pt-7 text-sm text-blue-100">
+                    <span><b class="text-[#75E39A]">✓</b> Pelaporan terstruktur</span>
+                    <span><b class="text-[#75E39A]">✓</b> Status transparan</span>
+                    <span><b class="text-[#75E39A]">✓</b> Tindak lanjut tercatat</span>
                 </div>
-
             </div>
 
+            {{-- PANEL ILUSTRASI TANPA GAMBAR EKSTERNAL --}}
+            <div class="relative">
+                <div class="absolute -inset-5 rounded-[2rem] bg-white/10 blur-2xl"></div>
+
+                <div class="relative overflow-hidden rounded-[2rem] border border-white/20 bg-[#062B5B]/55 p-7 text-white shadow-2xl backdrop-blur-xl sm:p-9">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-200">
+                            LAPORFAS / Layanan Publik
+                        </span>
+                        <span class="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold text-emerald-200">
+                            Terhubung
+                        </span>
+                    </div>
+
+                    <div class="my-10 grid grid-cols-3 gap-3">
+                        <div class="col-span-2 rounded-2xl bg-white/10 p-5">
+                            <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#269347] text-2xl">
+                                ⌖
+                            </div>
+                            <p class="text-2xl font-extrabold">Laporkan</p>
+                            <p class="mt-2 text-sm leading-6 text-blue-100">
+                                Sampaikan masalah di sekitar Anda dengan detail yang jelas.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col justify-between rounded-2xl bg-[#269347] p-4">
+                            <span class="text-2xl">✓</span>
+                            <span class="text-sm font-extrabold leading-5">Pantau progres</span>
+                        </div>
+
+                        <div class="rounded-2xl bg-white/10 p-4">
+                            <span class="text-2xl">📍</span>
+                            <p class="mt-3 text-sm font-bold">Lokasi jelas</p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white/10 p-4">
+                            <span class="text-2xl">🧾</span>
+                            <p class="mt-3 text-sm font-bold">Riwayat tercatat</p>
+                        </div>
+
+                        <div class="rounded-2xl bg-white/10 p-4">
+                            <span class="text-2xl">🤝</span>
+                            <p class="mt-3 text-sm font-bold">Kolaboratif</p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-white/15 bg-white/10 p-4">
+                        <p class="text-xs font-semibold text-blue-100">Prinsip layanan</p>
+                        <p class="mt-1 font-bold">Terbuka · Terarah · Bertanggung jawab</p>
+                    </div>
+                </div>
+            </div>
         </div>
-
     </section>
 
-
     {{-- MISI DAN MANFAAT --}}
-    <section class="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-2 md:py-20">
+    <section class="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[.9fr_1.1fr] lg:px-8">
+        <div class="max-w-xl">
+            <p class="text-xs font-extrabold uppercase tracking-[.2em] text-[#269347]">
+                Mengapa LAPORFAS?
+            </p>
 
-        <div>
-
-            <span class="font-bold uppercase tracking-wider text-[#269347]">
-                Tentang LAPORFAS
-            </span>
-
-            <h2 class="mt-3 text-3xl font-extrabold text-[#062B5B]">
-                Pelaporan fasilitas publik yang mudah dan transparan.
+            <h2 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-[#062B5B] sm:text-4xl">
+                Perbaikan dimulai dari laporan yang
+                <span class="text-[#269347]">didengar.</span>
             </h2>
 
             <p class="mt-5 leading-8 text-slate-600">
-                LAPORFAS menyediakan sarana bagi masyarakat untuk
-                mengajukan laporan kerusakan fasilitas publik dan
-                memantau perkembangan penanganannya.
+                LAPORFAS menjadi jembatan komunikasi antara masyarakat dan
+                pengelola fasilitas publik. Setiap laporan memiliki informasi,
+                status, dan riwayat tindak lanjut yang dapat dipantau.
             </p>
 
-            <ul class="mt-6 space-y-4">
-
-                <li class="flex gap-3">
-                    <span class="font-bold text-[#269347]">✓</span>
-                    <span>Pengajuan laporan secara terstruktur.</span>
-                </li>
-
-                <li class="flex gap-3">
-                    <span class="font-bold text-[#269347]">✓</span>
-                    <span>Pencarian dan filter laporan.</span>
-                </li>
-
-                <li class="flex gap-3">
-                    <span class="font-bold text-[#269347]">✓</span>
-                    <span>Pemantauan status dan tanggapan admin.</span>
-                </li>
-
-                <li class="flex gap-3">
-                    <span class="font-bold text-[#269347]">✓</span>
-                    <span>Riwayat perubahan status laporan.</span>
-                </li>
-
-            </ul>
-
+            <a href="{{ route('complaints.index') }}"
+               class="mt-8 inline-flex items-center gap-2 font-extrabold text-[#0B3D91] hover:text-[#269347]">
+                Lihat daftar laporan →
+            </a>
         </div>
 
-
-        {{-- KARTU MANFAAT --}}
         <div class="grid grid-cols-2 gap-4">
-
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div class="text-3xl">📝</div>
-                <h3 class="mt-4 font-bold text-[#0B3D91]">Pengajuan</h3>
-                <p class="mt-2 text-sm leading-6 text-slate-600">
-                    Sampaikan laporan fasilitas publik.
-                </p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div class="text-3xl">🔎</div>
-                <h3 class="mt-4 font-bold text-[#0B3D91]">Pencarian</h3>
-                <p class="mt-2 text-sm leading-6 text-slate-600">
-                    Temukan laporan berdasarkan kata kunci.
-                </p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div class="text-3xl">📊</div>
-                <h3 class="mt-4 font-bold text-[#0B3D91]">Pemantauan</h3>
-                <p class="mt-2 text-sm leading-6 text-slate-600">
-                    Pantau perkembangan penanganan.
-                </p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div class="text-3xl">🤝</div>
-                <h3 class="mt-4 font-bold text-[#269347]">Kolaborasi</h3>
-                <p class="mt-2 text-sm leading-6 text-slate-600">
-                    Masyarakat dan admin bekerja bersama.
-                </p>
-            </div>
-
+            @foreach([
+                ['✍️', 'Mudah melapor', 'Formulir terarah untuk menyampaikan masalah.', 'blue'],
+                ['🔎', 'Mudah mencari', 'Temukan laporan melalui kata kunci dan filter.', 'green'],
+                ['📈', 'Pantau progres', 'Perkembangan status terdokumentasi.', 'green'],
+                ['🤝', 'Kolaborasi', 'Warga dan admin bergerak bersama.', 'blue'],
+            ] as [$icon, $title, $description, $color])
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl {{ $color === 'blue' ? 'bg-blue-50' : 'bg-green-50' }} text-2xl">
+                        {{ $icon }}
+                    </div>
+                    <h3 class="mt-5 font-extrabold {{ $color === 'blue' ? 'text-[#0B3D91]' : 'text-[#269347]' }}">
+                        {{ $title }}
+                    </h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-500">
+                        {{ $description }}
+                    </p>
+                </div>
+            @endforeach
         </div>
-
     </section>
 
-
-    {{-- SPLIT BANNER --}}
-    <section class="grid md:grid-cols-2">
-
-        <div class="bg-[#0B3D91] px-6 py-14 text-white md:px-12">
-
-            <div class="mx-auto max-w-xl">
-
-                <span class="font-bold text-blue-200">
-                    UNTUK MASYARAKAT
-                </span>
-
-                <h2 class="mt-4 text-3xl font-extrabold">
-                    Sampaikan aspirasi Anda.
-                </h2>
-
-                <p class="mt-4 leading-7 text-blue-100">
-                    Buat laporan kerusakan fasilitas publik dan
-                    sertakan informasi yang jelas agar dapat ditindaklanjuti.
-                </p>
-
-                <a
-                    href="{{ route('login') }}"
-                    class="mt-7 inline-block rounded-lg bg-white px-6 py-3 font-bold text-[#0B3D91] hover:bg-blue-50"
-                >
-                    Mulai Melapor
-                </a>
-
-            </div>
-
+    {{-- PANEL DUA WARNA --}}
+    <section class="grid overflow-hidden lg:grid-cols-2">
+        <div class="bg-[#0B3D91] px-8 py-14 text-white sm:px-14 lg:px-20">
+            <p class="text-xs font-extrabold uppercase tracking-[.2em] text-blue-200">
+                Untuk masyarakat
+            </p>
+            <h2 class="mt-4 text-3xl font-extrabold">
+                Suarakan masalah di sekitar Anda.
+            </h2>
+            <p class="mt-4 max-w-lg leading-7 text-blue-100">
+                Buat laporan fasilitas publik dengan informasi yang jelas
+                agar dapat ditindaklanjuti.
+            </p>
+            <a href="{{ route('complaints.create') }}"
+               class="mt-7 inline-flex rounded-xl bg-white px-5 py-3 font-extrabold text-[#0B3D91] transition hover:bg-blue-50">
+                Buat laporan →
+            </a>
         </div>
 
-
-        <div class="bg-[#269347] px-6 py-14 text-white md:px-12">
-
-            <div class="mx-auto max-w-xl">
-
-                <span class="font-bold text-green-100">
-                    LAYANAN LAPORFAS
-                </span>
-
-                <h2 class="mt-4 text-3xl font-extrabold">
-                    Bersama menjaga fasilitas publik.
-                </h2>
-
-                <p class="mt-4 leading-7 text-green-50">
-                    Laporan yang masuk dapat diperiksa, ditanggapi,
-                    dan dipantau sesuai kewenangan admin.
-                </p>
-
-                <a
-                    href="{{ url('/complaints') }}"
-                    class="mt-7 inline-block rounded-lg bg-white px-6 py-3 font-bold text-[#269347] hover:bg-green-50"
-                >
-                    Jelajahi Laporan
-                </a>
-
-            </div>
-
+        <div class="bg-[#269347] px-8 py-14 text-white sm:px-14 lg:px-20">
+            <p class="text-xs font-extrabold uppercase tracking-[.2em] text-green-100">
+                Untuk pengelola
+            </p>
+            <h2 class="mt-4 text-3xl font-extrabold">
+                Tindak lanjut yang transparan.
+            </h2>
+            <p class="mt-4 max-w-lg leading-7 text-green-50">
+                Kelola laporan, berikan tanggapan, dan catat perkembangan
+                penanganan fasilitas publik.
+            </p>
+            <a href="{{ route('login') }}"
+               class="mt-7 inline-flex rounded-xl bg-[#062B5B] px-5 py-3 font-extrabold text-white transition hover:bg-[#041f43]">
+                Masuk sebagai pengelola →
+            </a>
         </div>
-
     </section>
 
-
-    {{-- CTA --}}
-    <section class="bg-gradient-to-r from-[#0B3D91] to-[#269347] px-5 py-14 text-center text-white">
-
-        <h2 class="text-3xl font-extrabold">
-            Mari wujudkan fasilitas publik yang lebih baik.
-        </h2>
-
-        <p class="mx-auto mt-4 max-w-2xl leading-7 text-white/90">
-            Setiap laporan adalah langkah awal menuju lingkungan
-            yang lebih aman, nyaman, dan terawat.
-        </p>
-
-        <a
-            href="{{ url('/complaints') }}"
-            class="mt-7 inline-block rounded-lg bg-white px-7 py-3.5 font-bold text-[#0B3D91] hover:bg-blue-50"
-        >
-            Lihat Daftar Laporan
-        </a>
-
+    {{-- CTA BANNER --}}
+    <section class="px-5 py-16 sm:px-8">
+        <div class="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[linear-gradient(110deg,#062B5B_0%,#0B3D91_55%,#269347_100%)] px-7 py-12 text-center text-white shadow-xl sm:px-12">
+            <p class="text-xs font-extrabold uppercase tracking-[.2em] text-emerald-200">
+                Mulai dari lingkungan kita
+            </p>
+            <h2 class="mx-auto mt-4 max-w-3xl text-3xl font-extrabold sm:text-4xl">
+                Fasilitas publik yang lebih baik dimulai dari kepedulian bersama.
+            </h2>
+            <p class="mx-auto mt-4 max-w-2xl leading-7 text-blue-100">
+                Sampaikan aspirasi Anda melalui LAPORFAS dan pantau proses
+                penanganannya.
+            </p>
+            <a href="{{ route('complaints.index') }}"
+               class="mt-8 inline-flex rounded-xl bg-white px-6 py-3.5 font-extrabold text-[#0B3D91] transition hover:-translate-y-1 hover:bg-blue-50">
+                Jelajahi laporan →
+            </a>
+        </div>
     </section>
 
+</main>
 
-    {{-- FOOTER --}}
-    <footer class="bg-[#062B5B] px-5 py-12 text-white">
-
-        <div class="mx-auto grid max-w-7xl gap-10 md:grid-cols-3">
-
-            <div>
-
-                <h2 class="text-2xl font-extrabold">
-                    LAPOR<span class="text-[#269347]">FAS</span>
-                </h2>
-
-                <p class="mt-4 max-w-sm text-sm leading-7 text-blue-100">
-                    Sistem informasi pelaporan kerusakan fasilitas
-                    umum berbasis web untuk mendukung aspirasi warga.
-                </p>
-
-            </div>
-
-            <div>
-
-                <h3 class="font-bold">Tautan Cepat</h3>
-
-                <ul class="mt-4 space-y-3 text-sm text-blue-100">
-
-                    <li>
-                        <a href="/" class="hover:text-[#7BE49B]">Beranda</a>
-                    </li>
-
-                    <li>
-                        <a href="{{ url('/complaints') }}" class="hover:text-[#7BE49B]">
-                            Daftar Laporan
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="{{ route('login') }}" class="hover:text-[#7BE49B]">
-                            Masuk
-                        </a>
-                    </li>
-
-                </ul>
-
-            </div>
-
-            <div>
-
-                <h3 class="font-bold">Informasi Aplikasi</h3>
-
-                <p class="mt-4 text-sm leading-7 text-blue-100">
-                    LAPORFAS<br>
-                    Studi Kasus #5 — Aspirasi Warga<br>
-                    Universitas Mega Buana Palopo
-                </p>
-
-            </div>
-
+<footer class="bg-[#062B5B] text-white">
+    <div class="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-3">
+        <div>
+            <a href="/" class="text-2xl font-extrabold">
+                LAPOR<span class="text-[#75E39A]">FAS</span>
+            </a>
+            <p class="mt-4 max-w-sm text-sm leading-7 text-blue-200">
+                Platform aspirasi warga untuk membantu menciptakan fasilitas
+                publik yang lebih baik, aman, dan nyaman.
+            </p>
         </div>
 
-        <div class="mx-auto mt-10 max-w-7xl border-t border-white/20 pt-6 text-center text-sm text-blue-200">
-
-            © {{ date('Y') }} LAPORFAS. Dikembangkan untuk proyek UAS IT23310.
-
+        <div>
+            <h3 class="font-extrabold">Navigasi</h3>
+            <div class="mt-4 flex flex-col gap-3 text-sm text-blue-200">
+                <a href="/" class="hover:text-white">Beranda</a>
+                <a href="{{ route('complaints.index') }}" class="hover:text-white">Daftar laporan</a>
+                <a href="{{ route('login') }}" class="hover:text-white">Masuk</a>
+            </div>
         </div>
 
-    </footer>
+        <div>
+            <h3 class="font-extrabold">Layanan</h3>
+            <p class="mt-4 text-sm leading-7 text-blue-200">
+                Aspirasi warga · Pelaporan fasilitas publik · Transparansi tindak lanjut
+            </p>
+        </div>
+    </div>
+
+    <div class="border-t border-white/10 px-5 py-5 text-center text-xs text-blue-200">
+        © {{ date('Y') }} LAPORFAS — Aspirasi Warga, Perubahan Nyata.
+    </div>
+</footer>
 
 </body>
 </html>
