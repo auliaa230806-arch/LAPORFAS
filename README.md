@@ -167,6 +167,7 @@ Pastikan konfigurasi produksi:
 
     APP_ENV=production
     APP_DEBUG=false
+    APP_URL=https://DOMAIN-AKTUAL
 
 ## 11. Kontributor
 
