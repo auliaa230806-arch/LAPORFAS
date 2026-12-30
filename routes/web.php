@@ -8,9 +8,7 @@ use App\Http\Controllers\ComplaintAttachmentController;
 use App\Http\Controllers\ResponseController;
 use App\Http\Controllers\ComplaintStatusController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::view('/', 'pages.welcome-laporfas')->name('home');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
