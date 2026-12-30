@@ -7,11 +7,51 @@ use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\ComplaintAttachmentController;
 use App\Http\Controllers\ResponseController;
 use App\Http\Controllers\ComplaintStatusController;
+use App\Models\Complaint;
 
 Route::view('/', 'pages.welcome-laporfas')->name('home');
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $query = Complaint::query();
+
+    // Masyarakat hanya melihat statistik laporan miliknya.
+    // Admin melihat seluruh laporan.
+    if (auth()->user()->role === 'masyarakat') {
+        $query->where('user_id', auth()->id());
+    }
+
+    $totalLaporan = (clone $query)->count();
+
+    $totalPending = (clone $query)
+        ->where('status', 'pending')
+        ->count();
+
+    $totalProcessing = (clone $query)
+        ->whereIn('status', ['verified', 'processing'])
+        ->count();
+
+    $totalCompleted = (clone $query)
+        ->where('status', 'completed')
+        ->count();
+
+    $totalRejected = (clone $query)
+        ->where('status', 'rejected')
+        ->count();
+
+    $recentComplaints = (clone $query)
+        ->with('category')
+        ->latest()
+        ->take(5)
+        ->get();
+
+    return view('dashboard', compact(
+        'totalLaporan',
+        'totalPending',
+        'totalProcessing',
+        'totalCompleted',
+        'totalRejected',
+        'recentComplaints'
+    ));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
